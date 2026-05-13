@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOODIFY Premium Music</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#09090f;
+    color:white;
+    overflow-x:hidden;
+}
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#22c55e;
+    border-radius:10px;
+}
+
+header{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:75px;
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 25px;
+    z-index:999;
+    box-shadow:0 5px 20px rgba(0,0,0,0.5);
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    color:#22c55e;
+    letter-spacing:2px;
+}
+
+.search-box{
+    width:45%;
+    background:#1f2937;
+    border-radius:40px;
+    display:flex;
+    align-items:center;
+    padding:12px 18px;
+}
+
+.search-box input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:none;
+    color:white;
+    margin-left:10px;
+    font-size:15px;
+}
+
+.profile{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:linear-gradient(45deg,#22c55e,#3b82f6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+}
+
+.container{
+    display:flex;
+    margin-top:75px;
+}
+
+.sidebar{
+    width:240px;
+    background:#111827;
+    height:calc(100vh - 75px);
+    position:fixed;
+    left:0;
+    top:75px;
+    padding:25px 15px;
+    overflow:auto;
+}
+
+.sidebar h3{
+    margin-bottom:20px;
+    color:#9ca3af;
+}
+
+.menu-item{
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:0.3s;
+    background:#1f2937;
+}
+
+.menu-item:hover,
+.active{
+    background:#22c55e;
+}
+
+.menu-item i{
+    margin-right:10px;
+}
+
+.main{
+    margin-left:240px;
+    width:100%;
+    padding:25px;
+    padding-bottom:150px;
+}
+
+.banner{
+    background:linear-gradient(135deg,#22c55e,#2563eb,#9333ea);
+    border-radius:25px;
+    padding:40px;
+    margin-bottom:35px;
+}
+
+.banner h1{
+    font-size:50px;
+    margin-bottom:10px;
+}
+
+.banner p{
+    color:#e5e7eb;
+}
+
+.section-title{
+    margin-bottom:20px;
+    font-size:28px;
+}
+
+.song-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:22px;
+}
+
+.song-card{
+    background:#111827;
+    border-radius:20px;
+    overflow:hidden;
+    transition:0.3s;
+    box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.song-card:hover{
+    transform:translateY(-6px) scale(1.02);
+}
+
+.song-image{
+    height:210px;
+    background-size:cover;
+    background-position:center;
+    position:relative;
+}
+
+.play-overlay{
+    position:absolute;
+    bottom:15px;
+    right:15px;
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:#22c55e;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:18px;
+}
+
+.song-content{
+    padding:18px;
+}
+
+.song-content h3{
+    margin-bottom:6px;
+    font-size:18px;
+}
+
+.song-content p{
+    color:#9ca3af;
+    font-size:14px;
+    margin-bottom:15px;
+}
+
+.song-buttons{
+    display:flex;
+    gap:10px;
+}
+
+.song-buttons button{
+    flex:1;
+    border:none;
+    padding:10px;
+    border-radius:12px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+}
+
+.like-btn{
+    background:#ec4899;
+}
+
+.download-btn{
+    background:#3b82f6;
+}
+
+.player{
+    position:fixed;
+    bottom:0;
+    left:240px;
+    width:calc(100% - 240px);
+    background:#111827;
+    padding:15px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 -5px 20px rgba(0,0,0,0.5);
+    z-index:999;
+}
+
+.player-info{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.player img{
+    width:60px;
+    height:60px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.player audio{
+    width:50%;
+}
+
+.modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.modal-box{
+    width:90%;
+    max-width:550px;
+    background:#111827;
+    border-radius:20px;
+    padding:25px;
+    max-height:80vh;
+    overflow:auto;
+}
+
+.modal-box h2{
+    margin-bottom:20px;
+}
+
+.modal-song{
+    background:#1f2937;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:10px;
+}
+
+.close-btn{
+    margin-top:15px;
+    background:red;
+    border:none;
+    color:white;
+    padding:10px 20px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .player{
+        left:0;
+        width:100%;
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .player audio{
+        width:100%;
+    }
+
+    .search-box{
+        width:55%;
+    }
+
+    .banner h1{
+        font-size:30px;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">MOODIFY</div>
+
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Search songs, artist, mood...">
+    </div>
+
+    <div class="profile">
+        <i class="fa-solid fa-user"></i>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+    <h3>MENU</h3>
+
+    <div class="menu-item active" onclick="showAllSongs()">
+        <i class="fa-solid fa-house"></i> Home
+    </div>
+
+    <div class="menu-item" onclick="filterMood('Happy')">
+        <i class="fa-solid fa-face-smile"></i> Happy
+    </div>
+
+    <div class="menu-item" onclick="filterMood('Sad')">
+        <i class="fa-solid fa-face-sad-tear"></i> Sad
+    </div>
+
+    <div class="menu-item" onclick="filterMood('Chill')">
+        <i class="fa-solid fa-cloud"></i> Chill
+    </div>
+
+    <div class="menu-item" onclick="filterMood('Gym')">
+        <i class="fa-solid fa-dumbbell"></i> Gym
+    </div>
+
+    <div class="menu-item" onclick="filterMood('Romantic')">
+        <i class="fa-solid fa-heart"></i> Romantic
+    </div>
+
+    <h3 style="margin-top:30px;">LIBRARY</h3>
+
+    <div class="menu-item" onclick="showWishlist()">
+        <i class="fa-solid fa-heart"></i> Wishlist
+    </div>
+
+    <div class="menu-item" onclick="showDownloads()">
+        <i class="fa-solid fa-download"></i> Downloads
+    </div>
+
+    <div class="menu-item" onclick="showHistory()">
+        <i class="fa-solid fa-clock"></i> History
+    </div>
+</div>
+
+<div class="main">
+
+<div class="banner">
+    <h1>Music For Every Mood</h1>
+    <p>Enjoy premium live songs with modern Spotify style design.</p>
+</div>
+
+<h2 class="section-title" id="sectionTitle">Trending Songs</h2>
+
+<div class="song-grid" id="songGrid"></div>
+
+</div>
+</div>
+
+<div class="player">
+
+<div class="player-info">
+    <img id="playerImage" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop">
+
+    <div>
+        <h3 id="playerTitle">No Song Playing</h3>
+        <p id="playerArtist">Select a song</p>
+    </div>
+</div>
+
+<audio id="audioPlayer" controls>
+    <source src="">
+</audio>
+
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <h2 id="modalTitle"></h2>
+        <div id="modalSongs"></div>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+const audioUrl = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
+const thumbnailImages = [
+'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1501612780327-45045538702b?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1507838153414-b4b713384a76?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1499415479124-43c32433a620?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1499364615650-ec38552f4f34?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1487180144351-b8472da7d491?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1460723237483-7a6dc9d0b212?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=1200&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1499363536502-87642509e31b?q=80&w=1200&auto=format&fit=crop'
+];
+
+const songs = [];
+
+const categories = {
+Happy:[
+'Dancing Sun','Happy Vibes','Party Light','Joy Beats','Smile Tune','Sunshine Music','Festival Mood','Weekend Party','Magic Smile','Bright Days',
+'Golden Dance','Dream Festival','Pop Energy','Fresh Morning','Cheer Melody','Colorful Nights','Dance Rush','Happy Heart','Spark Music','Fun Drive'
+],
+Sad:[
+'Broken Soul','Lonely Rain','Night Tears','Deep Silence','Sad Piano','Falling Memories','Blue Sky','Lost Love','Dark Room','Rain Story',
+'Pain Melody','Silent Heart','Slow Dreams','Emotional Night','Cold Wind','Heart Cry','Last Goodbye','Shadow Love','Lonely Road','Deep Memories'
+],
+Chill:[
+'Coffee Relax','Ocean Mood','Night Drive','LoFi Dream','Soft Breeze','Moonlight Beats','Peace Waves','Cool Sunset','Chill House','Relax Mood',
+'Late Night','Sky Lounge','Dream Chill','Easy Music','Calm Rain','Smooth Nights','Lazy Morning','Nature LoFi','City Lights','Cool Rhythm'
+],
+Gym:[
+'Power Beast','Workout Fire','Energy Boost','Heavy Lift','Gym Warrior','Strong Pulse','Run Faster','No Limits','Extreme Push','Battle Energy',
+'Iron Mode','Muscle Power','Hardcore Beats','Fast Burn','Champion Mode','Ultimate Power','Adrenaline Beat','Burn Up','Victory Rush','Beast Mode'
+],
+Romantic:[
+'Love Story','Heart Touch','Forever Us','Sweet Hug','Moon Love','Beautiful Eyes','Dream Kiss','Soft Romance','Love Melody','Perfect Couple',
+'Golden Heart','Love Rain','Together Forever','Sweet Night','Romantic Sky','Butterfly Love','Heart Beat','Endless Love','Cute Smile','Love Letter'
+]
+};
+
+let id = 1;
+
+for(let mood in categories){
+    categories[mood].forEach(song=>{
+        for(let i=1;i<=1;i++){
+            songs.push({
+                id:id++,
+                title:song,
+                artist:'Artist '+id,
+                mood:mood,
+                image:thumbnailImages[Math.floor(Math.random()*thumbnailImages.length)],
+                audio:audioUrl
+            });
+        }
+    });
+}
+
+while(songs.length < 100){
+    const moods = Object.keys(categories);
+    const randomMood = moods[Math.floor(Math.random()*moods.length)];
+
+    songs.push({
+        id:id++,
+        title:randomMood+' Hit '+id,
+        artist:'Singer '+id,
+        mood:randomMood,
+        image:thumbnailImages[Math.floor(Math.random()*thumbnailImages.length)],
+        audio:audioUrl
+    });
+}
+
+const songGrid = document.getElementById('songGrid');
+const audioPlayer = document.getElementById('audioPlayer');
+const playerTitle = document.getElementById('playerTitle');
+const playerArtist = document.getElementById('playerArtist');
+const playerImage = document.getElementById('playerImage');
+const sectionTitle = document.getElementById('sectionTitle');
+
+const historySongs = [];
+const wishlistSongs = [];
+const downloadSongs = [];
+
+function displaySongs(songArray){
+    songGrid.innerHTML = '';
+
+    songArray.forEach(song=>{
+        songGrid.innerHTML += `
+        <div class="song-card">
+
+            <div class="song-image" style="background-image:url('${song.image}')">
+                <div class="play-overlay" onclick="playSong('${song.title}','${song.artist}','${song.image}','${song.audio}')">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+            </div>
+
+            <div class="song-content">
+                <h3>${song.title}</h3>
+                <p>${song.artist} • ${song.mood}</p>
+
+                <div class="song-buttons">
+                    <button class="like-btn" onclick="addWishlist('${song.title}')">
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+
+                    <button class="download-btn" onclick="downloadSong('${song.title}')">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        `;
+    });
+}
+
+function playSong(title,artist,image,audio){
+    audioPlayer.src = audio;
+    audioPlayer.play();
+
+    playerTitle.innerText = title;
+    playerArtist.innerText = artist;
+    playerImage.src = image;
+
+    if(!historySongs.includes(title)){
+        historySongs.push(title);
+    }
+}
+
+function filterMood(mood){
+    sectionTitle.innerText = mood + ' Songs';
+
+    const filtered = songs.filter(song=>song.mood === mood);
+    displaySongs(filtered);
+}
+
+function showAllSongs(){
+    sectionTitle.innerText = 'Trending Songs';
+    displaySongs(songs);
+}
+
+function addWishlist(song){
+    if(!wishlistSongs.includes(song)){
+        wishlistSongs.push(song);
+        alert(song+' added to wishlist');
+    }
+}
+
+function downloadSong(song){
+    if(!downloadSongs.includes(song)){
+        downloadSongs.push(song);
+        alert(song+' downloaded successfully');
+    }
+}
+
+function openModal(title,list){
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('modalTitle').innerText = title;
+
+    const modalSongs = document.getElementById('modalSongs');
+    modalSongs.innerHTML = '';
+
+    if(list.length===0){
+        modalSongs.innerHTML = '<p>No songs available</p>';
+    }
+    else{
+        list.forEach(song=>{
+            modalSongs.innerHTML += `<div class="modal-song">${song}</div>`;
+        });
+    }
+}
+
+function showWishlist(){
+    openModal('Wishlist Songs',wishlistSongs);
+}
+
+function showDownloads(){
+    openModal('Downloaded Songs',downloadSongs);
+}
+
+function showHistory(){
+    openModal('Recently Played',historySongs);
+}
+
+function closeModal(){
+    document.getElementById('modal').style.display='none';
+}
+
+const searchInput = document.getElementById('searchInput');
+
+searchInput.addEventListener('keyup',()=>{
+    const value = searchInput.value.toLowerCase();
+
+    const filtered = songs.filter(song=>
+        song.title.toLowerCase().includes(value) ||
+        song.artist.toLowerCase().includes(value) ||
+        song.mood.toLowerCase().includes(value)
+    );
+
+    displaySongs(filtered);
+});
+
+showAllSongs();
+</script>
+
+</body>
+</html>
